@@ -60,12 +60,8 @@ class ComicBook:
         t_start = time.perf_counter()
 
         if self.file_extension in (".cbz", ".cbr"):
-            opener = (
-                zipfile.ZipFile if self.file_extension == ".cbz" else rarfile.RarFile
-            )
-            xml_bytes, page_list, image_hashes = self._process_archive(
-                opener, hash_pages
-            )
+            opener = zipfile.ZipFile if self.file_extension == ".cbz" else rarfile.RarFile
+            xml_bytes, page_list, image_hashes = self._process_archive(opener, hash_pages)
             xml_data = self.get_data_from_xml(xml_bytes) if xml_bytes else {}
         elif self.file_extension == ".pdf":
             xml_data, page_list = self.read_pdf_metadata()
@@ -91,9 +87,7 @@ class ComicBook:
                 self.pages = [
                     Page_data(
                         image=page["Image"],
-                        height=page.get(
-                            "ImageHeight", 0
-                        ),  # COME BACK AND CALCULATE YOU COWARD
+                        height=page.get("ImageHeight", 0),  # COME BACK AND CALCULATE YOU COWARD
                         width=page.get("ImageWidth", 0),
                         size=page.get("ImageSize", 0),
                         path=page["FilePath"],
@@ -116,9 +110,7 @@ class ComicBook:
 
     def __str__(self):
         txt = io.StringIO()
-        txt.write(
-            f"Series: {self.xml_data.series} - Issue: {self.id} -- {self.__class__.__name__}:\n"
-        )
+        txt.write(f"Series: {self.xml_data.series} - Issue: {self.id} -- {self.__class__.__name__}:\n")
         for a, b in self.__dict__.items():
             if a not in {"block", "collection", "contents", "code_data", "pages"}:
                 txt.write(f"\t- {a}: {b} \n")
@@ -130,12 +122,8 @@ class ComicBook:
 
     def report(self) -> str:
         txt = io.StringIO()
-        txt.write(
-            f"{self.__class__.__name__}: {self.id} - Series: {self.xml_data.series}\n"
-        )
-        txt.write(
-            f"\t- Issue: {self.xml_data.issue} -- Publisher: {self.xml_data.publisher}\n"
-        )
+        txt.write(f"{self.__class__.__name__}: {self.id} - Series: {self.xml_data.series}\n")
+        txt.write(f"\t- Issue: {self.xml_data.issue} -- Publisher: {self.xml_data.publisher}\n")
         txt.write(f"\t- pages: {len(self.pages)} \n")
         for a, b in self.__dict__.items():
             if a in {
@@ -157,9 +145,7 @@ class ComicBook:
         """
         xml_data.pop("pages", None)
 
-        new_publisher = publisher_mapping(
-            xml_data.get("publisher", ""), publisher_mapping_file
-        )
+        new_publisher = publisher_mapping(xml_data.get("publisher", ""), publisher_mapping_file)
 
         xml_data.update(
             {
@@ -172,10 +158,7 @@ class ComicBook:
 
         return xml_data
 
-    def get_new_name(
-        self, rename_format: str, delimiter: str | None
-    ) -> tuple[str, str]:
-
+    def get_new_name(self, rename_format: str, delimiter: str | None) -> tuple[str, str]:
         xml_data = self.xml_data
 
         if rename_format == "N":
@@ -192,25 +175,17 @@ class ComicBook:
 
         new_file_path = rename_format.format(**valid_rename_options)
         new_file_name = new_file_path.split("/")[-1] + self.file_extension
-        new_file_path = re.sub(
-            r"[%&{}:<>*?$!\'\"@+|=.]", "", new_file_path
-        )  # specifically not _ or / or hash
-        new_file_name = re.sub(
-            r"[%&{}:<>*?$!\'\"@+|=.]", "", new_file_name
-        )  # specifically not _ or / or hash
+        new_file_path = re.sub(r"[%&{}:<>*?$!\'\"@+|=.]", "", new_file_path)  # specifically not _ or / or hash
+        new_file_name = re.sub(r"[%&{}:<>*?$!\'\"@+|=.]", "", new_file_name)  # specifically not _ or / or hash
 
         new_file_path_full = new_file_path + self.file_extension
 
-        if delimiter == None:
+        if delimiter is None:
             return new_file_name, new_file_path_full
         else:
-            return delimiter.join(new_file_name.split(" ")), delimiter.join(
-                new_file_path_full.split(" ")
-            )
+            return delimiter.join(new_file_name.split(" ")), delimiter.join(new_file_path_full.split(" "))
 
-    def _process_archive(
-        self, opener, hash_pages: bool
-    ) -> tuple[bytes | None, list, dict]:
+    def _process_archive(self, opener, hash_pages: bool) -> tuple[bytes | None, list, dict]:
         """
         Opens the archive exactly once.
         Returns: (xml_bytes, sorted_page_list, image_hash_map)
@@ -224,11 +199,7 @@ class ComicBook:
             with opener(self.current_file_path) as archive:
                 file_list = archive.namelist()
                 logger.debug(file_list)
-                xml_bytes = (
-                    archive.read("ComicInfo.xml")
-                    if "ComicInfo.xml" in file_list
-                    else None
-                )
+                xml_bytes = archive.read("ComicInfo.xml") if "ComicInfo.xml" in file_list else None
                 if xml_bytes:
                     logger.debug(f"Reading ComicInfo.xml from {self.current_file_path}")
                 else:
@@ -243,44 +214,32 @@ class ComicBook:
                 # batches of user specified size, i've not played with threading before
                 # TBH this works but my god did we need some trial and error here.
                 if hash_pages:
-                    total_batches = -(
-                        -len(pages) // self.hash_threads
-                    )  # ceiling division
+                    total_batches = -(-len(pages) // self.hash_threads)  # ceiling division
                     for i in range(0, len(pages), self.hash_threads):
                         batch = pages[i : i + self.hash_threads]
                         batch_num = i // self.hash_threads + 1
-                        logger.debug(
-                            f"Batch {batch_num}/{total_batches}: reading {len(batch)} pages"
-                        )
+                        logger.debug(f"Batch {batch_num}/{total_batches}: reading {len(batch)} pages")
                         # Read bytes sequentially — zipfile is not thread-safe
                         try:
                             batch_bytes = {p: archive.read(p) for p in batch}
                         except ArchiveReadError as e:
-                            logger.error(
-                                f"Batch {batch_num}/{total_batches}: failed to read pages: {e}"
-                            )
+                            logger.error(f"Batch {batch_num}/{total_batches}: failed to read pages: {e}")
                             continue
 
-                        logger.debug(
-                            f"Batch {batch_num}/{total_batches}: submitting to {self.hash_threads} threads"
-                        )
+                        logger.debug(f"Batch {batch_num}/{total_batches}: submitting to {self.hash_threads} threads")
                         # Hash in parallel — PIL/numpy release the GIL
                         t0 = time.perf_counter()
                         with ThreadPoolExecutor(max_workers=self.hash_threads) as pool:
-                            image_hashes.update(
-                                pool.map(_hash_page, batch_bytes.items())
-                            )
+                            image_hashes.update(pool.map(_hash_page, batch_bytes.items()))
 
                         elapsed = time.perf_counter() - t0
-                        logger.debug(
+                        logger.more_info(
                             f"Batch {batch_num}/{total_batches}: {len(batch)} pages hashed in {elapsed:.3f}s ({elapsed / len(batch):.3f}s/page avg)"
                         )
 
         except Exception as ex:
             logger.error(f"Exception w/ file: {self.current_file_path}\nError: {ex}")
-            raise RuntimeError(
-                f"Could not open archive: {self.current_file_path}"
-            ) from ex
+            raise RuntimeError(f"Could not open archive: {self.current_file_path}") from ex
 
         return xml_bytes, pages, image_hashes
 
@@ -298,18 +257,10 @@ class ComicBook:
                 # So, lets check for some common fields and use those if possible
                 # If not exists then we will have to None everything and figure it out later.
                 xml_data = {
-                    "series": str(meta.get("dc:title"))
-                    if meta.get("dc:title")
-                    else None,
-                    "writer": str(meta.get("dc:creator"))
-                    if meta.get("dc:creator")
-                    else None,
-                    "summary": str(meta.get("dc:description"))
-                    if meta.get("dc:description")
-                    else None,
-                    "genre": str(meta.get("dc:subject"))
-                    if meta.get("dc:subject")
-                    else None,
+                    "series": str(meta.get("dc:title")) if meta.get("dc:title") else None,
+                    "writer": str(meta.get("dc:creator")) if meta.get("dc:creator") else None,
+                    "summary": str(meta.get("dc:description")) if meta.get("dc:description") else None,
+                    "genre": str(meta.get("dc:subject")) if meta.get("dc:subject") else None,
                 }
 
                 page_list = [
@@ -318,9 +269,7 @@ class ComicBook:
 
                 return xml_data, page_list
         except Exception as ex:
-            raise ExtractionError(
-                f"Failed to extract PDF: {self.current_file_path}"
-            ) from ex
+            raise ExtractionError(f"Failed to extract PDF: {self.current_file_path}") from ex
 
     def extract_pages(self, file_list) -> list:
         """
@@ -436,18 +385,13 @@ class ComicBook:
                 return float(value)
 
             # Check if it's a valid numeric string by replacing a couple of common characters
-            if (
-                isinstance(value, str)
-                and value.replace(".", "", 1).replace("-", "", 1).isdigit()
-            ):
+            if isinstance(value, str) and value.replace(".", "", 1).replace("-", "", 1).isdigit():
                 return float(value)
         except (ValueError, AttributeError):
             pass
         return None
 
-    def _tag_scanner_page(
-        self, xml_dict: list, scanner_db: Path
-    ) -> tuple[list, str, int]:
+    def _tag_scanner_page(self, xml_dict: list, scanner_db: Path) -> tuple[list, str, int]:
         """
         Tags the scanner page in the XML dictionary if one is detected.
         """
@@ -456,9 +400,7 @@ class ComicBook:
         for idx, page in enumerate(xml_dict):
             logger.debug(page)
             for x, y in scanner_dict.items():
-                diff = imagehash.hex_to_hash(
-                    page.get("ImageHash")
-                ) - imagehash.hex_to_hash(x)
+                diff = imagehash.hex_to_hash(page.get("ImageHash")) - imagehash.hex_to_hash(x)
                 if diff <= 10:  # 0 == exact match, 1-10 == close match
                     xml_dict[idx]["Type"] = "Deleted"
                     logger.info(
@@ -481,8 +423,6 @@ class ComicBook:
         for file_path, page_data in zip(file_list, xml_dict):
             page_data["FilePath"] = file_path
             page_data["ImageHash"] = image_hashes.get(file_path, "")
-            logger.debug(
-                f"Hash for page {page_data['Image']}: {page_data['ImageHash']}"
-            )
+            logger.more_info(f"Hash for page {page_data['Image']}: {page_data['ImageHash']}")
 
         return self._tag_scanner_page(xml_dict, scanner_db)

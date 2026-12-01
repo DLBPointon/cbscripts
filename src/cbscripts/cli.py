@@ -14,6 +14,19 @@ from cbscripts.sort_cb import main as sort_comics
 
 app = typer.Typer()
 
+## SOME SET UP FOR CUSTOM LOG LEVELS
+MORE_INFO = logging.INFO - 5
+logging.addLevelName(MORE_INFO, "MORE_INFO")
+
+
+def more_info(self, message, *args, **kwargs):
+    if self.isEnabledFor(MORE_INFO):
+        self._log(MORE_INFO, message, args, **kwargs)
+
+
+# ignore
+logging.Logger.more_info = more_info
+
 
 @dataclass
 class ConfigData:
@@ -30,9 +43,9 @@ class ConfigData:
 
 
 def setup_logging(log_level: str):
-
     level_mapping = {
         "DEBUG": logging.DEBUG,
+        "MORE_INFO": MORE_INFO,
         "INFO": logging.INFO,
         "WARNING": logging.WARNING,
         "ERROR": logging.ERROR,
@@ -40,9 +53,7 @@ def setup_logging(log_level: str):
     }
 
     if log_level.upper() not in level_mapping:
-        raise ValueError(
-            f"Invalid log level: {log_level}\nSelect from {level_mapping.keys()}"
-        )
+        raise ValueError(f"Invalid log level: {log_level}\nSelect from {level_mapping.keys()}")
 
     logging.basicConfig(
         level=level_mapping[log_level.upper()],
@@ -85,11 +96,8 @@ def get_config(
         readable=True,
         writable=False,
     ),
-    log_level: str = typer.Option(
-        "INFO", "--log-level", "-l", help="Log level", show_default=True
-    ),
+    log_level: str = typer.Option("INFO", "--log-level", "-l", help="Log level", show_default=True),
 ):
-
     config_file = config_file if config_file else "~/.config/cbscripts/.cbscript.config"
 
     config_data = load_config(config_file)
