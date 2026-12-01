@@ -1,7 +1,10 @@
 # cbscripts — Code Review & Recommendations
 
 Generated: 2026-07-25  
+Updated: 2026-11-14  
 Scope: All Python source files in `src/cbscripts/`
+
+> ⚠️ **IMPORTANT**: See [`RECS_14_NOV.md`](./RECS_14_NOV.md) for comprehensive Nov 14, 2026 findings. **2 Critical issues + 2 High priority issues + 3 Medium issues** in current codebase require immediate attention. Critical bugs will crash database queries and cause resource leaks.
 
 ---
 

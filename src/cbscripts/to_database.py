@@ -68,18 +68,23 @@ def to_db(comic: ComicBook, db_session: sa.Engine) -> None:
 
     with Session(db_session) as session:
         existing_comic = session.scalar(
-            sa.select(Issues, IssueData)
+            sa.select(
+                Issues,
+                IssueData,
+                Comic,
+            )
+            .join(Comic, Comic.id == Issues.series_id)
             .join(IssueData, IssueData.issue_id == Issues.id)
             .where(Comic.title == comic.xml_data.series)
             .where(Issues.issue == comic.xml_data.issue)
             .where(IssueData.path == str(comic.current_file_path))
         )
 
-        duplicate = False
         if existing_comic is not None:
+            duplicate = True
             logger.info(f"Already in database: {existing_comic}")
         else:
-            duplicate = True
+            duplicate = False
 
         comic_data = session.scalar(
             sa.select(Comic).where(Comic.title == comic.xml_data.series)
@@ -156,5 +161,3 @@ def to_db(comic: ComicBook, db_session: sa.Engine) -> None:
 
         session.add(issue)
         session.commit()
-
-        print(issue)

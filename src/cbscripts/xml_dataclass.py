@@ -41,16 +41,16 @@ class XML_data:
     teams: str = "NA"
 
     # M2M fields - received as comma-separated strings, split in __post_init__
-    writer: list = field(default_factory=list)
-    penciller: list = field(default_factory=list)
-    cover_artist: list = field(default_factory=list)
-    editor: list = field(default_factory=list)
-    inker: list = field(default_factory=list)
-    letterer: list = field(default_factory=list)
-    colourist: list = field(default_factory=list)
-    characters: list = field(default_factory=list)
-    locations: list = field(default_factory=list)
-    genre: list = field(default_factory=list)
+    writer: list[str] = field(default_factory=list)
+    penciller: list[str] = field(default_factory=list)
+    cover_artist: list[str] = field(default_factory=list)
+    editor: list[str] = field(default_factory=list)
+    inker: list[str] = field(default_factory=list)
+    letterer: list[str] = field(default_factory=list)
+    colourist: list[str] = field(default_factory=list)
+    characters: list[str] = field(default_factory=list)
+    locations: list[str] = field(default_factory=list)
+    genre: list[str] = field(default_factory=list)
 
     # Pages is a list of dicts, handled separately before instantiation
     pages: list = field(default_factory=list)

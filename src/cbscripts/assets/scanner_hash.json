@@ -1,14 +1,18 @@
 {
   "ffefe7c3c7c3d3ff": {
     "scanner": "phantom_zone",
-    "path": "assets/scanner_images/phantom_zone.jpg"
+    "path": "src/cbscripts/assets/scanner_images/phantom_zone.jpg"
   },
   "0818182c3c187e7e": {
     "scanner": "mephisto",
-    "path": "assets/scanner_images/mephisto.jpg"
+    "path": "src/cbscripts/assets/scanner_images/mephisto.jpg"
+  },
+  "00073f300038fef6": {
+    "scanner": "kamic_rider_marika",
+    "path": "src/cbscripts/assets/scanner_images/kamic_rider_marika.jpg"
   },
   "0000ffefefef0000": {
     "scanner": "the_last_kryptonian",
-    "path": "assets/scanner_images/the_last_kryptonian.jpg"
+    "path": "src/cbscripts/assets/scanner_images/the_last_kryptonian.jpg"
   }
 }

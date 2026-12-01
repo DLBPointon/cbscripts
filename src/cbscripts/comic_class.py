@@ -95,7 +95,7 @@ class ComicBook:
                             "ImageHeight", 0
                         ),  # COME BACK AND CALCULATE YOU COWARD
                         width=page.get("ImageWidth", 0),
-                        size=page["ImageSize"],
+                        size=page.get("ImageSize", 0),
                         path=page["FilePath"],
                         hash=str(page["ImageHash"]),
                         type=page.get("Type", "NA"),
@@ -122,8 +122,9 @@ class ComicBook:
         for a, b in self.__dict__.items():
             if a not in {"block", "collection", "contents", "code_data", "pages"}:
                 txt.write(f"\t- {a}: {b} \n")
-        for item in self.pages:
-            txt.write(f"\t- {item} \n")
+        # if self.pages and len(self.pages) > 0:
+        #     for item in self.pages:
+        #         txt.write(f"\t- {item} \n")
         txt.write(")")
         return txt.getvalue()
 
@@ -326,7 +327,7 @@ class ComicBook:
         Extracts image file paths from the archive if in known goof formats, else warn user.
         """
         page_list: list[str] = []
-        image_extensions = (".jpeg", ".jpg", ".png", ".webp")
+        image_extensions = (".jpeg", ".jpg", ".JPG", ".png", ".webp")
         for page in file_list:
             if page.endswith(image_extensions):
                 page_list.append(page)
@@ -344,7 +345,6 @@ class ComicBook:
     def _extract_pages(self, pages_element) -> list[dict]:
         """Extract page data from Pages element and detect double pages."""
         pages = [dict(page.attrib) for page in pages_element]
-
         if not pages:
             return pages
 

@@ -22,13 +22,13 @@ def get_comic_files(
 
     valid_formats = (".cbz", ".cbr")
 
-    for i in all_files:
-        if i.is_file() and i.suffix in valid_formats:
-            all_files.remove(i)
-            valid_format_files.append(i)
-        elif i.is_file() and i.suffix not in valid_formats:
-            all_files.remove(i)
-            invalid_format_files.append(i)
+    valid_format_files = [
+        i for i in all_files if i.is_file() and i.suffix in valid_formats
+    ]
+
+    invalid_format_files = [
+        i for i in all_files if i.is_file() and i.suffix not in valid_formats
+    ]
 
     return (
         valid_format_files,

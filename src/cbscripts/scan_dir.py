@@ -86,10 +86,10 @@ def main(
     except sqlite3.Error as e:
         logger.error(f"Error connecting to database: {e}")
 
-    # finally:
-    # if sql_connection:
-    #   sql_connection.close()
-    #  logger.info("SQLite Connection closed")
+    finally:
+        if sql_connection:
+            sql_connection.dispose()  # Use SQLAlchemy's dispose() for proper cleanup
+            logger.info("SQLite Connection closed")
 
     logger.info(f"Scanned directory: {directory}")
     logger.info(f"Found {counter} comic files")

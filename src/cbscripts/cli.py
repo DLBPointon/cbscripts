@@ -41,7 +41,7 @@ def setup_logging(log_level: str):
 
     if log_level.upper() not in level_mapping:
         raise ValueError(
-            f"Invalid log level: {log_level}\nSelect from {level_mapping.values()}"
+            f"Invalid log level: {log_level}\nSelect from {level_mapping.keys()}"
         )
 
     logging.basicConfig(
@@ -52,6 +52,13 @@ def setup_logging(log_level: str):
             RichHandler(rich_tracebacks=True),  # logs to console
         ],
     )
+
+    # Completely suppress SQLAlchemy engine logging
+    sqlalchemy_engine = logging.getLogger("sqlalchemy.engine")
+    sqlalchemy_engine.setLevel(logging.CRITICAL + 1)  # Above CRITICAL = no output
+    sqlalchemy_engine.handlers = []  # Remove all handlers
+    sqlalchemy_engine.addHandler(logging.NullHandler())  # Add null handler
+
     return logging.getLogger("ComicBookScripts")
 
 
